@@ -110,8 +110,8 @@ dialog.single .pv,dialog.single .nx{display:none}.lb .pv{left:-10px;top:42%}.lb 
 .rev{background:var(--con)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .card{background:#fff;padding:34px 30px 28px;margin:0;position:relative;border-bottom:4px solid var(--red)}
-.card::before{content:"„";position:absolute;top:-4px;left:24px;font:700 90px/1 var(--hd);color:var(--red)}
-.card q{display:block;font-size:20px;line-height:1.45;margin-top:34px;quotes:none}
+.card::before{content:"";position:absolute;top:28px;left:30px;width:36px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath fill='%23d8261c' d='M0 28V16C0 6 5 1 14 0l1 4c-5 1-8 5-8 9h7v15zm21 0V16c0-10 5-15 14-16l1 4c-5 1-8 5-8 9h7v15z'/%3E%3C/svg%3E") no-repeat center/contain}
+.card q{display:block;font-size:20px;line-height:1.45;margin-top:46px;quotes:none}
 .card small{display:block;margin-top:18px;color:var(--mut);font-size:15px}
 .rev a.more{font-weight:600;color:var(--red)}
 @media(max-width:860px){.cards{grid-template-columns:1fr}}
