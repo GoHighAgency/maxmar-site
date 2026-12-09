@@ -11,7 +11,7 @@ Strona firmy MAX-MAR (tarasy, balkony, hydroizolacje, dachy). Treść edytuje si
   - `firma.json` – telefon, e-mail, adres, NIP, webhook formularza.
 - `media/` – zdjęcia wgrane z panelu.
 - `.pages.yml` – konfiguracja panelu (jakie pola widzi właściciel).
-- `build.mjs` – składa stronę z treści do `dist/`. Nie ma żadnych zależności (wystarczy Node 18+).
+- `build.mjs` – składa stronę z treści do `dist/`. Zdjęcia z `media/` zmniejsza do WebP (800 i 1600 px), obraca wg EXIF i usuwa metadane (także GPS). Oryginały nie trafiają na stronę. Potrzebuje biblioteki `sharp` – jeśli jej brak, sam uruchomi `npm ci`.
 - `src/style.css`, `src/app.js` – wygląd i interakcje (filtry, podgląd zdjęć, menu, formularz).
 
 ## Uruchomienie lokalnie
@@ -25,7 +25,7 @@ Gotowa strona jest w `dist/index.html`.
 ## Hosting na Render
 
 1. Render → **New → Static Site** → wybierz repo `maxmar-site`.
-2. Build command: `node build.mjs`, Publish directory: `dist`.
+2. Build command: `node build.mjs` (albo `npm ci && node build.mjs`), Publish directory: `dist`.
 3. Auto-Deploy: **On Commit** (żeby zmiany z panelu same wchodziły na stronę).
 
 Strona ma `noindex`, dopóki nie wystartuje. Przy starcie na docelowej domenie ustaw w Render zmienną `INDEX=1`.
@@ -45,6 +45,7 @@ Jeśli w „Dane firmy” wpiszesz adres webhooka (np. z Make), formularz wyśle
 ## Do zrobienia przed startem
 
 - podmienić zdjęcia poglądowe (Unsplash/Pexels) na zdjęcia właściciela,
+- zdjęcia z iPhone'a w formacie HEIC: przed wgraniem ustawić w telefonie „Najbardziej zgodne” (JPG) – HEIC nie przejdzie kompresji,
 - podpiąć webhook formularza,
 - potwierdzić z właścicielem: „od 2004 roku”, wzmiankę o MZB Kielce, cytaty z opinii,
 - ustawić domenę i `INDEX=1`.

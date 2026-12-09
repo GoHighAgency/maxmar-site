@@ -1,7 +1,12 @@
-// Buduje stronę z plików w content/ do folderu dist/. Bez zależności: wystarczy Node 18+.
-// Uruchom: node build.mjs
+// Buduje stronę z plików w content/ do folderu dist/.
+// Uruchom: node build.mjs (jeśli brakuje biblioteki sharp, skrypt sam zrobi npm ci).
+// Zdjęcia wgrane z panelu (media/) są zmniejszane do WebP 800 i 1600 px, obracane wg EXIF
+// i pozbawiane metadanych (w tym lokalizacji GPS). Oryginały nie trafiają na stronę.
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
+import { execSync } from "node:child_process";
+import { createRequire } from "node:module";
 
 const read = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const firma = read("content/firma.json");
@@ -19,8 +24,11 @@ const realizacje = (fs.existsSync(RDIR) ? fs.readdirSync(RDIR) : [])
 const INDEX = process.env.INDEX === "1";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const opt = new Map(); // ścieżka z panelu -> wersje zoptymalizowane
 const img = (src, w) => {
   if (!src) return "";
+  const o = opt.get(src);
+  if (o) return o.orig || (w <= 900 ? o[800] : o[1600]);
   if (/images\.unsplash\.com/.test(src)) {
     const u = new URL(src);
     u.searchParams.set("w", String(w));
@@ -28,7 +36,7 @@ const img = (src, w) => {
     if (!u.searchParams.has("fit")) u.searchParams.set("fit", "crop");
     return u.toString();
   }
-  return src; // ścieżka /media/... z panelu albo pełny adres
+  return src; // pełny adres albo plik, którego nie udało się przetworzyć
 };
 const tel = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.length === 9 ? "+48" + d : "+" + d; };
 const ext = (u) => (/^https?:/.test(u) ? ' referrerpolicy="no-referrer"' : "");
@@ -36,6 +44,62 @@ const KAT = { tarasy: "Tarasy", balkony: "Balkony", zywice: "Żywice", dachy: "D
 const TEL = tel(firma.telefon);
 
 const logo = `<svg viewBox="0 0 190 52" aria-hidden="true"><path d="M14 18 L95 3 L176 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><text x="95" y="47" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-style="italic" font-weight="800" font-size="34" fill="#d8261c" letter-spacing="1">MAX-MAR</text></svg>`;
+
+
+// ---- zdjęcia z panelu: kompresja ----
+const require = createRequire(import.meta.url);
+function loadSharp() {
+  try { return require("sharp"); } catch {}
+  if (fs.existsSync("package-lock.json")) {
+    try {
+      console.log("Instaluję sharp (npm ci)…");
+      execSync("npm ci --no-audit --no-fund", { stdio: "inherit" });
+      return require("sharp");
+    } catch (e) { console.warn("UWAGA: nie udało się zainstalować sharp:", e.message); }
+  }
+  console.warn("UWAGA: brak sharp – zdjęcia idą bez kompresji.");
+  return null;
+}
+const refs = new Set();
+const walk = (v) => {
+  if (typeof v === "string") { if (v.startsWith("/media/")) refs.add(v); }
+  else if (Array.isArray(v)) v.forEach(walk);
+  else if (v && typeof v === "object") Object.values(v).forEach(walk);
+};
+[firma, home, uslugi, realizacje].forEach(walk);
+
+fs.rmSync("dist", { recursive: true, force: true });
+fs.mkdirSync("dist/media/opt", { recursive: true });
+const sharp = refs.size ? loadSharp() : null;
+const slug = (t) => t.normalize("NFKD").replace(/[łŁ]/g, "l").replace(/[^\w\s-]/g, "").trim().toLowerCase().replace(/[\s_-]+/g, "-").slice(0, 50) || "foto";
+const RASTER = new Set([".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".gif", ".avif", ".heic", ".heif"]);
+let before = 0, after = 0;
+for (const src of refs) {
+  let rel = src.replace(/^\/+/, "");
+  try { rel = decodeURIComponent(rel); } catch {}
+  if (!fs.existsSync(rel)) { console.warn("UWAGA: brak pliku", rel); continue; }
+  const ext = path.extname(rel).toLowerCase();
+  const base = `${slug(path.basename(rel, path.extname(rel)))}-${crypto.createHash("md5").update(rel).digest("hex").slice(0, 6)}`;
+  if (sharp && RASTER.has(ext)) {
+    try {
+      const o = {};
+      for (const w of [800, 1600]) {
+        const file = `${base}-${w}.webp`;
+        await sharp(rel, { animated: false }).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toFile(`dist/media/opt/${file}`);
+        o[w] = `/media/opt/${file}`;
+        after += fs.statSync(`dist/media/opt/${file}`).size;
+      }
+      before += fs.statSync(rel).size;
+      opt.set(src, o);
+      continue;
+    } catch (e) { console.warn("UWAGA: nie udało się przetworzyć", rel, "-", e.message); }
+  }
+  const dest = path.join("dist", rel);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(rel, dest);
+  opt.set(src, { orig: encodeURI("/" + rel) });
+}
+if (before) console.log(`Zdjęcia z panelu: ${opt.size} szt., ${(before / 1048576).toFixed(1)} MB → ${(after / 1048576).toFixed(1)} MB`);
 
 const h = home.hero || {};
 const d = home.dlaczego || {};
@@ -194,10 +258,7 @@ ${INDEX ? "" : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="st
 </html>
 `;
 
-fs.rmSync("dist", { recursive: true, force: true });
-fs.mkdirSync("dist", { recursive: true });
 fs.writeFileSync("dist/index.html", html);
 fs.copyFileSync("src/style.css", "dist/style.css");
 fs.copyFileSync("src/app.js", "dist/app.js");
-if (fs.existsSync("media")) fs.cpSync("media", "dist/media", { recursive: true, filter: (s) => !s.endsWith(".gitkeep") });
 console.log(`OK: ${uslugi.length} usług, ${realizacje.length} realizacji${INDEX ? "" : " (noindex)"} → dist/`);

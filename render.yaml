@@ -2,7 +2,7 @@ services:
   - type: web
     name: maxmar-site
     runtime: static
-    buildCommand: node build.mjs
+    buildCommand: npm ci && node build.mjs
     staticPublishPath: ./dist
     autoDeployTrigger: commit
     headers:

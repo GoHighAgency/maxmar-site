@@ -1,0 +1,13 @@
+{
+  "name": "maxmar-site",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}
