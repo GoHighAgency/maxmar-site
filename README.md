@@ -1,0 +1,50 @@
+# Strona MAX-MAR
+
+Strona firmy MAX-MAR (tarasy, balkony, hydroizolacje, dachy). Treść edytuje się w panelu **Pages CMS**, a po każdym zapisie Render sam przebudowuje stronę (ok. 1–2 minuty).
+
+## Jak to działa
+
+- `content/` – wszystkie treści strony (to edytuje właściciel w panelu):
+  - `realizacje/` – jedna realizacja = jeden plik,
+  - `uslugi.json` – kafelki usług,
+  - `strona-glowna.json` – teksty sekcji, opinie, kroki,
+  - `firma.json` – telefon, e-mail, adres, NIP, webhook formularza.
+- `media/` – zdjęcia wgrane z panelu.
+- `.pages.yml` – konfiguracja panelu (jakie pola widzi właściciel).
+- `build.mjs` – składa stronę z treści do `dist/`. Nie ma żadnych zależności (wystarczy Node 18+).
+- `src/style.css`, `src/app.js` – wygląd i interakcje (filtry, podgląd zdjęć, menu, formularz).
+
+## Uruchomienie lokalnie
+
+```bash
+node build.mjs
+```
+
+Gotowa strona jest w `dist/index.html`.
+
+## Hosting na Render
+
+1. Render → **New → Static Site** → wybierz repo `maxmar-site`.
+2. Build command: `node build.mjs`, Publish directory: `dist`.
+3. Auto-Deploy: **On Commit** (żeby zmiany z panelu same wchodziły na stronę).
+
+Strona ma `noindex`, dopóki nie wystartuje. Przy starcie na docelowej domenie ustaw w Render zmienną `INDEX=1`.
+
+## Panel edycji (Pages CMS)
+
+1. Wejdź na https://app.pagescms.org i zaloguj się GitHubem.
+2. Zainstaluj aplikację Pages CMS na repo `maxmar-site`.
+3. Otwórz repo – w menu są: Realizacje, Usługi, Strona główna, Dane firmy.
+4. Właściciela zaprasza się mailem (Collaborators) – nie potrzebuje konta na GitHubie.
+
+## Formularz
+
+Jeśli w „Dane firmy” wpiszesz adres webhooka (np. z Make), formularz wyśle tam zapytanie jako JSON
+(`typ`, `miasto`, `imie`, `tel`, `opis`, `zrodlo`, `czas`). Puste pole = tryb testowy.
+
+## Do zrobienia przed startem
+
+- podmienić zdjęcia poglądowe (Unsplash/Pexels) na zdjęcia właściciela,
+- podpiąć webhook formularza,
+- potwierdzić z właścicielem: „od 2004 roku”, wzmiankę o MZB Kielce, cytaty z opinii,
+- ustawić domenę i `INDEX=1`.

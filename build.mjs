@@ -1,0 +1,203 @@
+// Buduje stronę z plików w content/ do folderu dist/. Bez zależności: wystarczy Node 18+.
+// Uruchom: node build.mjs
+import fs from "node:fs";
+import path from "node:path";
+
+const read = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+const firma = read("content/firma.json");
+const home = read("content/strona-glowna.json");
+const uslugi = read("content/uslugi.json");
+
+const RDIR = "content/realizacje";
+const realizacje = (fs.existsSync(RDIR) ? fs.readdirSync(RDIR) : [])
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => ({ ...read(path.join(RDIR, f)), _f: f }))
+  .filter((r) => r.tytul && Array.isArray(r.zdjecia) && r.zdjecia.length)
+  .sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")) || b._f.localeCompare(a._f));
+
+// Do czasu startu strona nie jest indeksowana. Na produkcji ustaw w Render zmienną INDEX=1.
+const INDEX = process.env.INDEX === "1";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const img = (src, w) => {
+  if (!src) return "";
+  if (/images\.unsplash\.com/.test(src)) {
+    const u = new URL(src);
+    u.searchParams.set("w", String(w));
+    if (!u.searchParams.has("auto")) u.searchParams.set("auto", "format");
+    if (!u.searchParams.has("fit")) u.searchParams.set("fit", "crop");
+    return u.toString();
+  }
+  return src; // ścieżka /media/... z panelu albo pełny adres
+};
+const tel = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.length === 9 ? "+48" + d : "+" + d; };
+const ext = (u) => (/^https?:/.test(u) ? ' referrerpolicy="no-referrer"' : "");
+const KAT = { tarasy: "Tarasy", balkony: "Balkony", zywice: "Żywice", dachy: "Dachy", inne: "Inne" };
+const TEL = tel(firma.telefon);
+
+const logo = `<svg viewBox="0 0 190 52" aria-hidden="true"><path d="M14 18 L95 3 L176 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><text x="95" y="47" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-style="italic" font-weight="800" font-size="34" fill="#d8261c" letter-spacing="1">MAX-MAR</text></svg>`;
+
+const h = home.hero || {};
+const d = home.dlaczego || {};
+const c = home.cta || {};
+const kats = Object.keys(KAT).filter((k) => realizacje.some((r) => r.kategoria === k));
+
+const svcHtml = uslugi.map((s) => `
+      <article class="svc"><div class="im">${s.zdjecie ? `<img src="${esc(img(s.zdjecie, 800))}" alt="${esc(s.tytul)}" loading="lazy"${ext(s.zdjecie)}>` : ""}</div><div class="tx"><h3>${esc(s.tytul)}</h3><p>${esc(s.opis)}</p><a href="#kontakt" data-typ="${esc(s.tytul)}">Zapytaj o wycenę →</a></div></article>`).join("");
+
+const galHtml = realizacje.map((r, i) => {
+  const big = i === 0;
+  const full = r.zdjecia.map((z) => img(z, 1600));
+  const n = r.zdjecia.length;
+  return `
+      <button class="ph-btn" data-k="${esc(r.kategoria)}" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc([r.tytul, r.miejscowosc].filter(Boolean).join(" – "))}"><img src="${esc(img(r.zdjecia[0], big ? 1200 : 700))}" alt="${esc(r.tytul)}" loading="lazy"${ext(r.zdjecia[0])}>${n > 1 ? `<em class="cnt">${n} zdjęć</em>` : ""}<span>${esc(r.tytul)}${r.miejscowosc ? `<small>${esc(r.miejscowosc)}</small>` : ""}</span></button>`;
+}).join("");
+
+const formOptions = [...uslugi.map((s) => s.tytul), "Inne"].map((t) => `<option>${esc(t)}</option>`).join("");
+
+const html = `<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAX-MAR – tarasy, balkony, dachy | Kielce</title>
+<meta name="description" content="${esc(`${firma.nazwa} – ${uslugi.map((s) => s.tytul.toLowerCase()).join(", ")}. ${firma.obszar}. Tel. ${firma.telefon}.`)}">
+${INDEX ? "" : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/800-italic.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#start" aria-label="MAX-MAR – strona główna">${logo}</a>
+    <button class="burger" aria-label="Menu" aria-expanded="false" id="burger">☰</button>
+    <nav class="nav" id="nav"><a href="#uslugi">Usługi</a><a href="#dlaczego">O nas</a><a href="#realizacje">Realizacje</a><a href="#opinie">Opinie</a><a href="#kontakt">Kontakt</a></nav>
+    <a class="btn btn-red tel" href="tel:${TEL}">${esc(firma.telefon)}</a>
+  </div>
+</header>
+
+<section class="hero" id="start">
+  ${h.zdjecie ? `<img class="poster" src="${esc(img(h.zdjecie, 1800))}" alt=""${ext(h.zdjecie)}>` : ""}
+  ${h.wideo ? `<video id="heroVid" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${esc(h.wideo)}" type="video/mp4"></video>` : ""}
+  <div class="wrap">
+    <h1>${esc(h.naglowek)} <em>${esc(h.wyroznienie)}</em>.</h1>
+    <p class="lead">${esc(h.podtytul)}</p>
+    <div class="cta"><a class="btn btn-red" href="#kontakt">Zapytaj o wycenę</a><a class="btn btn-line" href="#realizacje">Zobacz realizacje</a></div>
+    ${h.obszar ? `<p class="area">${esc(h.obszar)}</p>` : ""}
+  </div>
+</section>
+<section class="vals" aria-label="Nasze atuty">
+  <div class="wrap"><div class="vgrid">${(home.atuty || []).map((a) => `<div class="val"><b>${esc(a.tytul)}</b><p>${esc(a.opis)}</p></div>`).join("")}</div></div>
+</section>
+
+<section class="band" id="uslugi">
+  <div class="wrap">
+    <div class="head"><h2>Czym się <em>zajmujemy</em></h2><p class="lead">Specjalizujemy się w tym, co ma trzymać wodę z daleka: tarasach, balkonach i dachach.</p></div>
+    <div class="svc-grid" id="svc">${svcHtml}
+    </div>
+    ${home.uslugi_dodatkowe ? `<p class="also"><b>Wykonujemy też:</b> ${esc(home.uslugi_dodatkowe)}</p>` : ""}
+  </div>
+</section>
+
+<section class="band why" id="dlaczego">
+  <div class="wrap">
+    <div class="ph">
+      ${d.zdjecie ? `<img src="${esc(img(d.zdjecie, 900))}" alt="" loading="lazy"${ext(d.zdjecie)}>` : ""}
+      ${d.plakietka_liczba ? `<div class="tag"><b>${esc(d.plakietka_liczba)}</b><span>${esc(d.plakietka_opis)}</span></div>` : ""}
+    </div>
+    <div>
+      <h2>Dlaczego <em>MAX-MAR</em></h2>
+      <p class="lead" style="margin:16px 0 0">${esc(d.wstep)}</p>
+      <ul>${(d.punkty || []).map((p, i) => `<li><i>${i + 1}</i><div><h3>${esc(p.tytul)}</h3><p>${esc(p.opis)}</p></div></li>`).join("")}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="realizacje">
+  <div class="wrap">
+    <div class="head"><h2>Nasze <em>realizacje</em></h2><p class="lead">Kliknij zdjęcie, żeby powiększyć.</p></div>
+    ${kats.length > 1 ? `<div class="gal-bar" id="bar" role="group" aria-label="Filtruj realizacje"><button class="chip" data-k="all" aria-pressed="true">Wszystkie</button>${kats.map((k) => `<button class="chip" data-k="${k}" aria-pressed="false">${KAT[k]}</button>`).join("")}</div>` : ""}
+    <div class="grid" id="grid">${galHtml}
+    </div>
+  </div>
+  <dialog id="dlg" aria-label="Podgląd zdjęcia"><div class="lb"><img id="lbImg" alt="" referrerpolicy="no-referrer"><p id="lbCap"></p><button class="x" id="lbX" aria-label="Zamknij">×</button><button class="pv" id="lbP" aria-label="Poprzednie">‹</button><button class="nx" id="lbN" aria-label="Następne">›</button></div></dialog>
+</section>
+
+<section class="vband">
+  ${c.zdjecie ? `<img class="poster" src="${esc(img(c.zdjecie, 1600))}" alt="" loading="lazy"${ext(c.zdjecie)}>` : ""}
+  ${c.wideo ? `<video muted loop playsinline preload="none" aria-hidden="true" data-src="${esc(c.wideo)}"></video>` : ""}
+  <div class="wrap">
+    <h2>${esc(c.naglowek)}</h2>
+    <p>${esc(c.tekst)}</p>
+    <div class="cta"><a class="btn btn-red" href="tel:${TEL}">Zadzwoń: ${esc(firma.telefon)}</a><a class="btn btn-line" href="#kontakt">Napisz do nas</a></div>
+  </div>
+</section>
+
+<section class="band" id="jak">
+  <div class="wrap">
+    <div class="head"><h2>Jak <em>pracujemy</em></h2></div>
+    <ol class="steps">${(home.kroki || []).map((k) => `<li><h3>${esc(k.tytul)}</h3><p>${esc(k.opis)}</p></li>`).join("")}</ol>
+  </div>
+</section>
+
+<section class="band rev" id="opinie">
+  <div class="wrap">
+    <div class="head"><h2>Co mówią <em>klienci</em></h2><p class="lead">Fragmenty opinii z naszej wizytówki Google.</p></div>
+    <div class="cards">${(home.opinie || []).map((o) => `<figure class="card"><q>${esc(o.cytat)}</q><small>${esc([o.autor, o.kontekst].filter(Boolean).join(" · "))}</small></figure>`).join("")}</div>
+    ${firma.link_opinie_google ? `<p style="margin:28px 0 0"><a class="more" href="${esc(firma.link_opinie_google)}" target="_blank" rel="noopener">Wszystkie opinie w Google →</a></p>` : ""}
+  </div>
+</section>
+
+<section class="band contact" id="kontakt">
+  <div class="wrap">
+    <div>
+      <h2>Zapytaj o <em>wycenę</em></h2>
+      <p class="lead" style="margin:12px 0 0">Opisz, co trzeba zrobić. Oddzwonimy i umówimy oględziny.</p>
+      <form id="form" novalidate data-hook="${esc(firma.formularz_webhook || "")}">
+        <label>Rodzaj prac<select name="typ" id="typ">${formOptions}</select></label>
+        <label>Miejscowość<input name="miasto" autocomplete="address-level2" placeholder="np. Kielce"></label>
+        <label>Imię<input name="imie" autocomplete="given-name"></label>
+        <label>Telefon *<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
+        <label class="full">Opis prac<textarea name="opis" placeholder="np. taras ok. 25 m², przecieka do garażu, płytki odpadają"></textarea></label>
+        <div class="full err" id="err" role="alert"></div>
+        <div class="full"><button class="btn btn-red" type="submit">Wyślij zapytanie</button></div>
+      </form>
+    </div>
+    <aside class="data">
+      <h3>${esc(firma.nazwa)}</h3>
+      <dl>
+        <dt>Telefon</dt><dd><a href="tel:${TEL}">${esc(firma.telefon)}</a></dd>
+        <dt>E-mail</dt><dd><a href="mailto:${esc(firma.email)}">${esc(firma.email)}</a></dd>
+        <dt>Adres</dt><dd>${esc(firma.adres)}<br>${esc(firma.kod_miasto)}</dd>
+        <dt>Obszar działania</dt><dd>${esc(firma.obszar)}</dd>
+      </dl>
+      <p style="margin:24px 0 0;position:relative;z-index:1"><a class="btn btn-red" style="width:100%" href="tel:${TEL}">Zadzwoń teraz</a></p>
+    </aside>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>${logo}<p style="margin:0;max-width:28em">${esc(uslugi.map((s) => s.tytul).join(", "))}. ${esc(firma.obszar)}.</p></div>
+      <div><h4>Usługi</h4><ul>${uslugi.map((s) => `<li><a href="#uslugi">${esc(s.tytul)}</a></li>`).join("")}</ul></div>
+      <div><h4>Kontakt</h4><ul><li><a href="tel:${TEL}">${esc(firma.telefon)}</a></li><li><a href="mailto:${esc(firma.email)}">${esc(firma.email)}</a></li><li>${esc(firma.adres)}</li><li>${esc(firma.kod_miasto)}</li></ul></div>
+    </div>
+    <div class="bot"><span>© ${new Date().getFullYear()} ${esc(firma.nazwa)}${firma.nip ? ` · NIP ${esc(firma.nip)}` : ""}</span><span>Projekt strony: GoHighAgency</span></div>
+  </div>
+</footer>
+<div class="mbar"><a href="tel:${TEL}">Zadzwoń</a><a href="#kontakt">Wycena</a></div>
+<script src="app.js" defer></script>
+</body>
+</html>
+`;
+
+fs.rmSync("dist", { recursive: true, force: true });
+fs.mkdirSync("dist", { recursive: true });
+fs.writeFileSync("dist/index.html", html);
+fs.copyFileSync("src/style.css", "dist/style.css");
+fs.copyFileSync("src/app.js", "dist/app.js");
+if (fs.existsSync("media")) fs.cpSync("media", "dist/media", { recursive: true, filter: (s) => !s.endsWith(".gitkeep") });
+console.log(`OK: ${uslugi.length} usług, ${realizacje.length} realizacji${INDEX ? "" : " (noindex)"} → dist/`);

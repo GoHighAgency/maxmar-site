@@ -1,0 +1,32 @@
+[
+  {
+    "tytul": "Tarasy wentylowane",
+    "opis": "Płyty gresowe na regulowanych wspornikach, z wentylowaną przestrzenią pod spodem. Woda spływa po hydroizolacji, a nie przez fugi.",
+    "zdjecie": "https://images.unsplash.com/photo-1662557499709-a8d7ef6d7d5e?auto=format&fit=crop&q=75"
+  },
+  {
+    "tytul": "Balkony",
+    "opis": "Kompleksowy remont: spadki, hydroizolacja, okładzina i obróbki krawędzi z aluminium lub stali nierdzewnej.",
+    "zdjecie": "https://images.unsplash.com/photo-1774685110793-e427dfa87467?auto=format&fit=crop&q=75"
+  },
+  {
+    "tytul": "Hydroizolacje i przecieki",
+    "opis": "Szukamy przyczyny przecieku i uszczelniamy: płynne membrany bezszwowe, żywice poliuretanowe, membrany PVC i EPDM.",
+    "zdjecie": "https://images.unsplash.com/photo-1674485169641-bcb2bf6f1df9?auto=format&fit=crop&q=75"
+  },
+  {
+    "tytul": "Posadzki żywiczne",
+    "opis": "Żywice poliuretanowe i epoksydowe, posypki dekoracyjne i kamienny dywan – na tarasy i balkony.",
+    "zdjecie": "https://images.unsplash.com/photo-1772300164438-f73307d3b645?auto=format&fit=crop&q=75"
+  },
+  {
+    "tytul": "Dachy płaskie",
+    "opis": "Papa termozgrzewalna, membrany PVC i EPDM, obróbki blacharskie. Nowe dachy i remonty starych.",
+    "zdjecie": "https://images.unsplash.com/photo-1577572797100-d57f3c3aabff?auto=format&fit=crop&q=75"
+  },
+  {
+    "tytul": "Dachy skośne",
+    "opis": "Pokrycia z dachówki i blachy, obróbki blacharskie, montaż okien dachowych i przeglądy dachów.",
+    "zdjecie": "https://images.unsplash.com/photo-1763665814538-8ba04597286c?auto=format&fit=crop&q=75"
+  }
+]

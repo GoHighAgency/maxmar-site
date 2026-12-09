@@ -1,0 +1,90 @@
+{
+  "hero": {
+    "naglowek": "Tarasy, balkony i dachy, które",
+    "wyroznienie": "nie przeciekają",
+    "podtytul": "Hydroizolacje, tarasy wentylowane, posadzki żywiczne i pokrycia dachowe. Kompleksowo – od oględzin po sprzątnięcie po sobie.",
+    "obszar": "Kielce, Górno i całe województwo świętokrzyskie",
+    "zdjecie": "https://images.pexels.com/videos/38748309/pexels-photo-38748309.jpeg?auto=compress&w=1600",
+    "wideo": "https://videos.pexels.com/video-files/38748309/16461973_1280_720_50fps.mp4"
+  },
+  "atuty": [
+    {
+      "tytul": "Od 2004 roku",
+      "opis": "Ponad 20 lat przy tarasach, balkonach i dachach."
+    },
+    {
+      "tytul": "Nowoczesne systemy",
+      "opis": "Tarasy wentylowane, żywice PU, membrany PVC i EPDM."
+    },
+    {
+      "tytul": "Porządek po pracy",
+      "opis": "Zostawiamy po sobie czysto – klienci podkreślają to w opiniach."
+    }
+  ],
+  "uslugi_dodatkowe": "mycie i malowanie elewacji, termomodernizację, zadaszenia i pergole, mycie kostki brukowej.",
+  "dlaczego": {
+    "wstep": "MAX-MAR to firma Marcina Cielemby z Krajna Pierwszego pod Kielcami. Od 2004 roku robimy tarasy, balkony i dachy – od uszczelnienia jednego przecieku po kompleksowy remont.",
+    "zdjecie": "https://images.unsplash.com/photo-1780445392484-5fb7d5610708?auto=format&fit=crop&q=75",
+    "plakietka_liczba": "20+",
+    "plakietka_opis": "lat doświadczenia",
+    "punkty": [
+      {
+        "tytul": "Specjaliści od wody",
+        "opis": "Hydroizolacje to nasza codzienność, a nie dodatek do remontu. Szukamy przyczyny przecieku, zamiast łatać skutki."
+      },
+      {
+        "tytul": "Nowoczesne technologie",
+        "opis": "Tarasy wentylowane na wspornikach, żywice poliuretanowe, płynne membrany bezszwowe, membrany PVC i EPDM."
+      },
+      {
+        "tytul": "Doradzimy przed startem",
+        "opis": "Przyjedziemy, obejrzymy i dobierzemy system do budynku i budżetu."
+      },
+      {
+        "tytul": "Prywatnie i dla instytucji",
+        "opis": "Pracujemy dla klientów prywatnych i instytucji – m.in. dla Miejskiego Zarządu Budynków w Kielcach."
+      }
+    ]
+  },
+  "cta": {
+    "naglowek": "Przecieka? Planujesz remont tarasu albo dachu?",
+    "tekst": "Zadzwoń albo wyślij zdjęcia. Powiemy, od czego zacząć, i umówimy oględziny.",
+    "zdjecie": "https://images.unsplash.com/photo-1763665814538-8ba04597286c?auto=format&fit=crop&q=75",
+    "wideo": "https://videos.pexels.com/video-files/13361432/13361432-hd_1280_720_60fps.mp4"
+  },
+  "kroki": [
+    {
+      "tytul": "Dzwonisz lub piszesz",
+      "opis": "Opisz, co jest do zrobienia. Zdjęcia tarasu albo zacieku bardzo pomagają."
+    },
+    {
+      "tytul": "Oględziny",
+      "opis": "Przyjeżdżamy, mierzymy i sprawdzamy podłoże oraz przyczynę problemu."
+    },
+    {
+      "tytul": "Wycena i termin",
+      "opis": "Dostajesz wycenę z zakresem prac i materiałami oraz termin realizacji."
+    },
+    {
+      "tytul": "Wykonanie i porządek",
+      "opis": "Robimy swoje i sprzątamy po sobie. Odbierasz gotową pracę."
+    }
+  ],
+  "opinie": [
+    {
+      "cytat": "Profesjonalne podejście, dbałość o szczegóły oraz precyzja w wykonaniu.",
+      "autor": "Marcin S.",
+      "kontekst": "taras z gresu"
+    },
+    {
+      "cytat": "Każdy etap prac nad tarasem został wykonany starannie i zgodnie z ustaleniami.",
+      "autor": "Anna S.",
+      "kontekst": "taras"
+    },
+    {
+      "cytat": "Po wykonanych usługach pozostawiony porządek jak mało kto.",
+      "autor": "Jack T.",
+      "kontekst": ""
+    }
+  ]
+}

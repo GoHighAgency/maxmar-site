@@ -1,0 +1,153 @@
+media:
+  input: media
+  output: /media
+
+content:
+  - name: realizacje
+    label: Realizacje
+    type: collection
+    path: content/realizacje
+    format: json
+    filename: "{year}-{month}-{day}-{primary}.json"
+    create:
+      label: Dodaj realizację
+    view:
+      fields: [tytul, kategoria, miejscowosc, data]
+      primary: tytul
+      default: { sort: data, order: desc }
+    fields:
+      - name: tytul
+        label: Tytuł
+        type: string
+        required: true
+        description: "Np. *Taras wentylowany z gresu, 30 m²*"
+      - name: kategoria
+        label: Kategoria
+        type: select
+        required: true
+        options:
+          values:
+            - { value: tarasy, label: Tarasy }
+            - { value: balkony, label: Balkony }
+            - { value: zywice, label: Żywice }
+            - { value: dachy, label: Dachy }
+            - { value: inne, label: Inne }
+      - name: miejscowosc
+        label: Miejscowość
+        type: string
+      - name: data
+        label: Data realizacji
+        type: date
+        description: Najnowsze realizacje pokazują się na stronie jako pierwsze.
+      - name: zdjecia
+        label: Zdjęcia
+        type: image
+        list: true
+        required: true
+        description: Pierwsze zdjęcie jest okładką. Możesz dodać kilka.
+      - name: opis
+        label: Krótki opis (opcjonalnie)
+        type: text
+
+  - name: uslugi
+    label: Usługi
+    type: file
+    path: content/uslugi.json
+    list: true
+    fields:
+      - name: tytul
+        label: Nazwa usługi
+        type: string
+        required: true
+      - name: opis
+        label: Opis
+        type: text
+      - name: zdjecie
+        label: Zdjęcie
+        type: image
+
+  - name: strona-glowna
+    label: Strona główna
+    type: file
+    path: content/strona-glowna.json
+    fields:
+      - name: hero
+        label: Baner na górze
+        type: object
+        fields:
+          - { name: naglowek, label: Nagłówek, type: string }
+          - { name: wyroznienie, label: Wyróżnione słowa (na czerwono), type: string }
+          - { name: podtytul, label: Tekst pod nagłówkiem, type: text }
+          - { name: obszar, label: Obszar działania, type: string }
+          - { name: zdjecie, label: Zdjęcie w tle, type: image }
+          - { name: wideo, label: Link do wideo w tle (opcjonalnie), type: string }
+      - name: atuty
+        label: Atuty pod banerem
+        type: object
+        list: { min: 1, max: 3 }
+        fields:
+          - { name: tytul, label: Tytuł, type: string }
+          - { name: opis, label: Opis, type: text }
+      - name: uslugi_dodatkowe
+        label: "\"Wykonujemy też\""
+        type: text
+      - name: dlaczego
+        label: Sekcja "Dlaczego MAX-MAR"
+        type: object
+        fields:
+          - { name: wstep, label: Tekst wstępu, type: text }
+          - { name: zdjecie, label: Zdjęcie, type: image }
+          - { name: plakietka_liczba, label: Liczba na plakietce, type: string }
+          - { name: plakietka_opis, label: Opis plakietki, type: string }
+          - name: punkty
+            label: Powody
+            type: object
+            list: true
+            fields:
+              - { name: tytul, label: Tytuł, type: string }
+              - { name: opis, label: Opis, type: text }
+      - name: cta
+        label: Pas "Zadzwoń"
+        type: object
+        fields:
+          - { name: naglowek, label: Nagłówek, type: string }
+          - { name: tekst, label: Tekst, type: text }
+          - { name: zdjecie, label: Zdjęcie w tle, type: image }
+          - { name: wideo, label: Link do wideo w tle (opcjonalnie), type: string }
+      - name: kroki
+        label: Jak pracujemy
+        type: object
+        list: true
+        fields:
+          - { name: tytul, label: Tytuł, type: string }
+          - { name: opis, label: Opis, type: text }
+      - name: opinie
+        label: Opinie klientów
+        type: object
+        list: true
+        fields:
+          - { name: cytat, label: Cytat, type: text }
+          - { name: autor, label: Autor, type: string }
+          - { name: kontekst, label: Czego dotyczy, type: string }
+
+  - name: firma
+    label: Dane firmy
+    type: file
+    path: content/firma.json
+    fields:
+      - { name: nazwa, label: Nazwa firmy, type: string }
+      - { name: telefon, label: Telefon, type: string }
+      - { name: email, label: E-mail, type: string }
+      - { name: adres, label: Ulica i numer, type: string }
+      - { name: kod_miasto, label: Kod i miejscowość, type: string }
+      - { name: nip, label: NIP, type: string }
+      - { name: obszar, label: Obszar działania, type: string }
+      - { name: link_opinie_google, label: Link do opinii w Google, type: string }
+      - name: formularz_webhook
+        label: Adres webhooka formularza
+        type: string
+        description: Zostaw puste, jeśli nie wiesz, co to jest. Ustawia to GoHighAgency.
+
+settings:
+  content:
+    merge: true
