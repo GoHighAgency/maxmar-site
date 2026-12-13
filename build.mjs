@@ -177,7 +177,7 @@ ${INDEX ? "" : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="st
 <section class="band" id="uslugi">
   <div class="wrap">
     <div class="head"><h2>Czym się <em>zajmujemy</em></h2><p class="lead">Specjalizujemy się w tym, co ma trzymać wodę z daleka: tarasach, balkonach i dachach.</p></div>
-    <div class="svc-grid" id="svc">${svcHtml}
+    <div class="svc-grid${uslugi.length % 4 === 0 && uslugi.length % 3 !== 0 ? " c4" : ""}" id="svc">${svcHtml}
     </div>
     ${home.uslugi_dodatkowe ? `<p class="also"><b>Wykonujemy też:</b> ${esc(home.uslugi_dodatkowe)}</p>` : ""}
   </div>

@@ -28,5 +28,15 @@
     "tytul": "Dachy skośne",
     "opis": "Pokrycia z dachówki i blachy, obróbki blacharskie, montaż okien dachowych i przeglądy dachów.",
     "zdjecie": "https://images.unsplash.com/photo-1763665814538-8ba04597286c?auto=format&fit=crop&q=75"
+  },
+  {
+    "tytul": "Czyszczenie i malowanie elewacji",
+    "opis": "Mycie ciśnieniowe, usuwanie glonów i zabrudzeń, gruntowanie i malowanie elewacji. Pracujemy z własnych podnośników.",
+    "zdjecie": "https://images.unsplash.com/photo-1779517226302-029fb0f68ba1?auto=format&fit=crop&q=75"
+  },
+  {
+    "tytul": "Czyszczenie i malowanie dachów",
+    "opis": "Usuwamy mech, porosty i brud z dachówki i blachy, a potem malujemy pokrycie. Dach wygląda jak nowy bez wymiany pokrycia.",
+    "zdjecie": "https://images.unsplash.com/photo-1564783679669-f5391270417b?auto=format&fit=crop&q=75"
   }
 ]
