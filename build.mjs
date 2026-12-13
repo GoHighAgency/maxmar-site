@@ -86,7 +86,7 @@ for (const src of refs) {
       for (const w of [800, 1600]) {
         const file = `${base}-${w}.webp`;
         await sharp(rel, { animated: false }).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toFile(`dist/media/opt/${file}`);
-        o[w] = `/media/opt/${file}`;
+        o[w] = `media/opt/${file}`; // ścieżka względna: działa w katalogu głównym i w podfolderze
         after += fs.statSync(`dist/media/opt/${file}`).size;
       }
       before += fs.statSync(rel).size;
@@ -97,7 +97,7 @@ for (const src of refs) {
   const dest = path.join("dist", rel);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(rel, dest);
-  opt.set(src, { orig: encodeURI("/" + rel) });
+  opt.set(src, { orig: encodeURI(rel) });
 }
 if (before) console.log(`Zdjęcia z panelu: ${opt.size} szt., ${(before / 1048576).toFixed(1)} MB → ${(after / 1048576).toFixed(1)} MB`);
 
