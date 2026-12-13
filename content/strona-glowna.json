@@ -24,15 +24,16 @@
   "uslugi_dodatkowe": "mycie i malowanie elewacji, termomodernizację, zadaszenia i pergole, mycie kostki brukowej.",
   "wynajem": {
     "naglowek": "Wynajem podnośników",
-    "tekst": "Potrzebujesz dostać się wysoko – na elewację, dach, rynny albo okna na piętrze? Wynajmujemy podnośnik nożycowy i podnośnik koszowy na samochodzie. Zadzwoń i zapytaj o wolny termin.",
+    "tekst": "Potrzebujesz dostać się wysoko – na elewację, dach, rynny albo okna na piętrze? Wynajmujemy podnośnik nożycowy i podnośnik koszowy – z operatorem lub bez, z dostawą na miejsce. Cenę ustalamy indywidualnie, zależnie od czasu wynajmu.",
     "maszyny": [
       {
         "nazwa": "Podnośnik nożycowy 4x4",
         "opis": "Terenowy podnośnik nożycowy z szeroką platformą – do prac na elewacjach i przy dachach budynków wielorodzinnych.",
         "parametry": [
+          "Wysokość robocza 18 m",
           "Napęd 4x4 – pracuje też na nierównym terenie",
-          "Szeroka platforma na ludzi i materiał",
-          "Zapytaj o transport na miejsce"
+          "Z operatorem lub bez",
+          "Dostawa na miejsce"
         ],
         "zdjecia": [
           "https://images.unsplash.com/photo-1756402664856-91a90f90b70b?auto=format&fit=crop&q=75",
@@ -44,8 +45,9 @@
         "nazwa": "Podnośnik koszowy ISOLI PNT 230",
         "opis": "Podnośnik koszowy na podwoziu samochodu – sam dojeżdża na miejsce, bez lawety i rusztowań. Sprawdzi się przy dachach, rynnach, elewacjach i oknach.",
         "parametry": [
-          "Samojezdny – na podwoziu samochodu dostawczego",
-          "Wysięgnik z koszem roboczym",
+          "Wysokość robocza 23 m",
+          "Samojezdny – dojeżdża sam, bez lawety",
+          "Z operatorem lub bez",
           "Podpory hydrauliczne – stabilny na posesji"
         ],
         "zdjecia": [
