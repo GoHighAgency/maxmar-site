@@ -91,6 +91,28 @@ content:
       - name: uslugi_dodatkowe
         label: "\"Wykonujemy też\""
         type: text
+      - name: wynajem
+        label: Wynajem podnośników
+        type: object
+        fields:
+          - { name: naglowek, label: Nagłówek, type: string }
+          - { name: tekst, label: Tekst wstępu, type: text }
+          - name: maszyny
+            label: Maszyny
+            type: object
+            list: true
+            fields:
+              - { name: nazwa, label: Nazwa, type: string }
+              - { name: opis, label: Opis, type: text }
+              - name: parametry
+                label: Parametry (każdy w osobnej linii)
+                type: string
+                list: true
+              - name: zdjecia
+                label: Zdjęcia
+                type: image
+                list: true
+                description: Pierwsze zdjęcie jest główne.
       - name: dlaczego
         label: Sekcja "Dlaczego MAX-MAR"
         type: object

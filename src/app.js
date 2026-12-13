@@ -2,7 +2,7 @@
   const $ = (s) => document.querySelector(s);
 
   /* usługi: "Zapytaj o wycenę" ustawia rodzaj prac w formularzu */
-  $("#svc")?.addEventListener("click", (e) => {
+  document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-typ]");
     if (a && $("#typ")) $("#typ").value = a.dataset.typ;
   });
@@ -33,8 +33,8 @@
     lbImg.alt = cap;
     lbCap.textContent = photos.length > 1 ? `${cap} (${idx + 1}/${photos.length})` : cap;
   };
-  grid?.addEventListener("click", (e) => {
-    const b = e.target.closest(".ph-btn");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-photos]");
     if (!b) return;
     try { photos = JSON.parse(b.dataset.photos); } catch { photos = []; }
     if (!photos.length) return;

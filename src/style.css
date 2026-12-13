@@ -145,3 +145,22 @@ footer svg{height:40px;width:auto;color:#fff;margin-bottom:12px}
 @media(max-width:760px){.mbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:35;box-shadow:0 -4px 14px rgba(0,0,0,.15)}
 .mbar a{min-height:56px;display:flex;align-items:center;justify-content:center;font-weight:600;text-decoration:none;background:var(--ink);color:#fff}.mbar a+a{background:var(--red)}
 body{padding-bottom:56px}}
+
+/* wynajem podnośników */
+.rent{background:var(--gr);color:#fff}
+.rent .lead{color:#c6c9cd}
+.rent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.rent-card{background:var(--gr2);display:flex;flex-direction:column}
+.rent-ph{position:relative;display:block;width:100%;aspect-ratio:3/2;overflow:hidden;border:0;padding:0;background:#2f343a;cursor:zoom-in}
+.rent-ph img{width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:transform .5s}
+.rent-ph:hover img{transform:scale(1.04)}
+.rent-ph .cnt{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.65);color:#fff;font:600 13px Barlow,sans-serif;font-style:normal;padding:4px 10px;border-radius:20px}
+.rent-card .tx{padding:26px 26px 28px;display:flex;flex-direction:column;flex:1}
+.rent-card h3{font-size:30px;margin-bottom:8px}
+.rent-card p{margin:0 0 14px;color:#c6c9cd}
+.rent-card ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px}
+.rent-card li{position:relative;padding-left:28px}
+.rent-card li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+.rent-card .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.rent-card .btn-line{color:#fff}
+@media(max-width:860px){.rent-grid{grid-template-columns:1fr}}

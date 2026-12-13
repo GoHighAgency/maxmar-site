@@ -102,6 +102,8 @@ for (const src of refs) {
 if (before) console.log(`Zdjęcia z panelu: ${opt.size} szt., ${(before / 1048576).toFixed(1)} MB → ${(after / 1048576).toFixed(1)} MB`);
 
 const h = home.hero || {};
+const wyn = home.wynajem || {};
+const maszyny = (wyn.maszyny || []).filter((m) => m.nazwa);
 const d = home.dlaczego || {};
 const c = home.cta || {};
 const kats = Object.keys(KAT).filter((k) => realizacje.some((r) => r.kategoria === k));
@@ -117,15 +119,30 @@ const galHtml = realizacje.map((r, i) => {
       <button class="ph-btn" data-k="${esc(r.kategoria)}" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc([r.tytul, r.miejscowosc].filter(Boolean).join(" – "))}"><img src="${esc(img(r.zdjecia[0], big ? 1200 : 700))}" alt="${esc(r.tytul)}" loading="lazy"${ext(r.zdjecia[0])}>${n > 1 ? `<em class="cnt">${n} zdjęć</em>` : ""}<span>${esc(r.tytul)}${r.miejscowosc ? `<small>${esc(r.miejscowosc)}</small>` : ""}</span></button>`;
 }).join("");
 
-const formOptions = [...uslugi.map((s) => s.tytul), "Inne"].map((t) => `<option>${esc(t)}</option>`).join("");
+const rentHtml = maszyny.map((m) => {
+  const z = (m.zdjecia || []).filter(Boolean);
+  const full = z.map((x) => img(x, 1600));
+  return `
+      <article class="rent-card">
+        ${z.length ? `<button class="rent-ph" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc(m.nazwa)}"><img src="${esc(img(z[0], 800))}" alt="${esc(m.nazwa)}" loading="lazy"${ext(z[0])}>${z.length > 1 ? `<em class="cnt">${z.length} zdjęcia</em>` : ""}</button>` : ""}
+        <div class="tx">
+          <h3>${esc(m.nazwa)}</h3>
+          <p>${esc(m.opis)}</p>
+          ${(m.parametry || []).filter(Boolean).length ? `<ul>${m.parametry.filter(Boolean).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+          <div class="cta"><a class="btn btn-red" href="#kontakt" data-typ="Wynajem podnośnika">Zapytaj o termin</a><a class="btn btn-line" href="tel:${TEL}">${esc(firma.telefon)}</a></div>
+        </div>
+      </article>`;
+}).join("");
+
+const formOptions = [...uslugi.map((s) => s.tytul), ...(maszyny.length ? ["Wynajem podnośnika"] : []), "Inne"].map((t) => `<option>${esc(t)}</option>`).join("");
 
 const html = `<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAX-MAR – tarasy, balkony, dachy | Kielce</title>
-<meta name="description" content="${esc(`${firma.nazwa} – ${uslugi.map((s) => s.tytul.toLowerCase()).join(", ")}. ${firma.obszar}. Tel. ${firma.telefon}.`)}">
+<title>MAX-MAR – tarasy, balkony, dachy${maszyny.length ? ", wynajem podnośników" : ""} | Kielce</title>
+<meta name="description" content="${esc(`${firma.nazwa} – ${uslugi.map((s) => s.tytul.toLowerCase()).join(", ")}${maszyny.length ? ", wynajem podnośników" : ""}. ${firma.obszar}. Tel. ${firma.telefon}.`)}">
 ${INDEX ? "" : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.3.1/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/700.css">
@@ -137,7 +154,7 @@ ${INDEX ? "" : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="st
   <div class="wrap">
     <a class="logo" href="#start" aria-label="MAX-MAR – strona główna">${logo}</a>
     <button class="burger" aria-label="Menu" aria-expanded="false" id="burger">☰</button>
-    <nav class="nav" id="nav"><a href="#uslugi">Usługi</a><a href="#dlaczego">O nas</a><a href="#realizacje">Realizacje</a><a href="#opinie">Opinie</a><a href="#kontakt">Kontakt</a></nav>
+    <nav class="nav" id="nav"><a href="#uslugi">Usługi</a>${maszyny.length ? '<a href="#wynajem">Wynajem</a>' : ""}<a href="#dlaczego">O nas</a><a href="#realizacje">Realizacje</a><a href="#opinie">Opinie</a><a href="#kontakt">Kontakt</a></nav>
     <a class="btn btn-red tel" href="tel:${TEL}">${esc(firma.telefon)}</a>
   </div>
 </header>
@@ -165,6 +182,14 @@ ${INDEX ? "" : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="st
   </div>
 </section>
 
+${maszyny.length ? `<section class="band rent" id="wynajem">
+  <div class="wrap">
+    <div class="head"><h2>${esc(wyn.naglowek || "Wynajem podnośników").replace(/(\S+)$/, "<em>$1</em>")}</h2><p class="lead">${esc(wyn.tekst)}</p></div>
+    <div class="rent-grid">${rentHtml}
+    </div>
+  </div>
+</section>
+` : ""}
 <section class="band why" id="dlaczego">
   <div class="wrap">
     <div class="ph">
@@ -246,7 +271,7 @@ ${INDEX ? "" : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="st
   <div class="wrap">
     <div class="cols">
       <div>${logo}<p style="margin:0;max-width:28em">${esc(uslugi.map((s) => s.tytul).join(", "))}. ${esc(firma.obszar)}.</p></div>
-      <div><h4>Usługi</h4><ul>${uslugi.map((s) => `<li><a href="#uslugi">${esc(s.tytul)}</a></li>`).join("")}</ul></div>
+      <div><h4>Usługi</h4><ul>${uslugi.map((s) => `<li><a href="#uslugi">${esc(s.tytul)}</a></li>`).join("")}${maszyny.length ? '<li><a href="#wynajem">Wynajem podnośników</a></li>' : ""}</ul></div>
       <div><h4>Kontakt</h4><ul><li><a href="tel:${TEL}">${esc(firma.telefon)}</a></li><li><a href="mailto:${esc(firma.email)}">${esc(firma.email)}</a></li><li>${esc(firma.adres)}</li><li>${esc(firma.kod_miasto)}</li></ul></div>
     </div>
     <div class="bot"><span>© ${new Date().getFullYear()} ${esc(firma.nazwa)}${firma.nip ? ` · NIP ${esc(firma.nip)}` : ""}</span><span>Projekt strony: GoHighAgency</span></div>
