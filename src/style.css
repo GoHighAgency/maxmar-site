@@ -1,5 +1,6 @@
 :root{color-scheme:light;--ink:#1c1f22;--gr:#16191c;--gr2:#24282d;--red:#d8261c;--red2:#b51d15;--con:#f1efeb;--line:#dcd8d1;--mut:#5b6066;--hd:"Barlow Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
