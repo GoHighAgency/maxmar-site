@@ -118,6 +118,15 @@ content:
                 type: image
                 list: true
                 description: Pierwsze zdjęcie jest główne.
+              - name: kadr
+                label: Kadrowanie miniatury
+                type: select
+                description: Którą część zdjęcia pokazać na karcie, gdy nie mieści się całe.
+                options:
+                  values:
+                    - { value: gora, label: Góra }
+                    - { value: srodek, label: Środek }
+                    - { value: dol, label: Dół }
               - name: wideo
                 label: Film na karcie (opcjonalnie)
                 type: file

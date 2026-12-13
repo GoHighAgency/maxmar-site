@@ -40,6 +40,7 @@ const img = (src, w) => {
 };
 const tel = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.length === 9 ? "+48" + d : "+" + d; };
 const ext = (u) => (/^https?:/.test(u) ? ' referrerpolicy="no-referrer"' : "");
+const KADR = { gora: "top", srodek: "center", dol: "bottom" };
 const KAT = { tarasy: "Tarasy", balkony: "Balkony", zywice: "Żywice", dachy: "Dachy", elewacje: "Elewacje", inne: "Inne" };
 const TEL = tel(firma.telefon);
 
@@ -124,7 +125,7 @@ const rentHtml = maszyny.map((m) => {
   const full = z.map((x) => img(x, 1600));
   return `
       <article class="rent-card">
-        ${z.length ? `<button class="rent-ph" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc(m.nazwa)}">${m.wideo ? `<video muted loop playsinline preload="none" poster="${esc(img(z[0], 800))}" data-src="${esc(img(m.wideo, 0))}" aria-label="${esc(m.nazwa)} – film"></video>` : `<img src="${esc(img(z[0], 800))}" alt="${esc(m.nazwa)}" loading="lazy"${ext(z[0])}>`}${z.length > 1 ? `<em class="cnt">${z.length} zdjęcia</em>` : ""}</button>` : ""}
+        ${z.length ? `<button class="rent-ph" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc(m.nazwa)}">${m.wideo ? `<video muted loop playsinline preload="none" poster="${esc(img(z[0], 800))}" data-src="${esc(img(m.wideo, 0))}" aria-label="${esc(m.nazwa)} – film"></video>` : `<img src="${esc(img(z[0], 800))}" alt="${esc(m.nazwa)}" loading="lazy"${ext(z[0])}${KADR[m.kadr] ? ` style="object-position:center ${KADR[m.kadr]}"` : ""}>`}${z.length > 1 ? `<em class="cnt">${z.length} zdjęcia</em>` : ""}</button>` : ""}
         <div class="tx">
           <h3>${esc(m.nazwa)}</h3>
           <p>${esc(m.opis)}</p>
