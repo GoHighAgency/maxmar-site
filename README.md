@@ -37,6 +37,11 @@ Strona ma `noindex`, dopóki nie wystartuje. Przy starcie na docelowej domenie u
 3. Otwórz repo – w menu są: Realizacje, Usługi, Strona główna, Dane firmy.
 4. Właściciela zaprasza się mailem (Collaborators) – nie potrzebuje konta na GitHubie.
 
+## Filmy
+
+Do realizacji i do maszyn w „Wynajmie” można dodać krótki film MP4. Filmy nie są kompresowane przy budowie strony,
+więc najlepiej wgrywać krótkie fragmenty (do ok. 30 s, kilka MB). Dłuższy film z telefonu warto najpierw skrócić.
+
 ## Formularz
 
 Jeśli w „Dane firmy” wpiszesz adres webhooka (np. z Make), formularz wyśle tam zapytanie jako JSON

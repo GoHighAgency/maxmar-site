@@ -31,6 +31,7 @@ content:
             - { value: balkony, label: Balkony }
             - { value: zywice, label: Żywice }
             - { value: dachy, label: Dachy }
+            - { value: elewacje, label: Elewacje }
             - { value: inne, label: Inne }
       - name: miejscowosc
         label: Miejscowość
@@ -45,6 +46,10 @@ content:
         list: true
         required: true
         description: Pierwsze zdjęcie jest okładką. Możesz dodać kilka.
+      - name: wideo
+        label: Film (opcjonalnie)
+        type: file
+        description: Krótki film MP4 (do ok. 30 s). Po kliknięciu w realizację odtworzy się film.
       - name: opis
         label: Krótki opis (opcjonalnie)
         type: text
@@ -113,6 +118,10 @@ content:
                 type: image
                 list: true
                 description: Pierwsze zdjęcie jest główne.
+              - name: wideo
+                label: Film na karcie (opcjonalnie)
+                type: file
+                description: Krótki film MP4 bez dźwięku, zapętla się na karcie maszyny.
       - name: dlaczego
         label: Sekcja "Dlaczego MAX-MAR"
         type: object

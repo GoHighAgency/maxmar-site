@@ -40,7 +40,7 @@ const img = (src, w) => {
 };
 const tel = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.length === 9 ? "+48" + d : "+" + d; };
 const ext = (u) => (/^https?:/.test(u) ? ' referrerpolicy="no-referrer"' : "");
-const KAT = { tarasy: "Tarasy", balkony: "Balkony", zywice: "Żywice", dachy: "Dachy", inne: "Inne" };
+const KAT = { tarasy: "Tarasy", balkony: "Balkony", zywice: "Żywice", dachy: "Dachy", elewacje: "Elewacje", inne: "Inne" };
 const TEL = tel(firma.telefon);
 
 const logo = `<svg viewBox="0 0 190 52" aria-hidden="true"><path d="M14 18 L95 3 L176 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><text x="95" y="47" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-style="italic" font-weight="800" font-size="34" fill="#d8261c" letter-spacing="1">MAX-MAR</text></svg>`;
@@ -116,7 +116,7 @@ const galHtml = realizacje.map((r, i) => {
   const full = r.zdjecia.map((z) => img(z, 1600));
   const n = r.zdjecia.length;
   return `
-      <button class="ph-btn" data-k="${esc(r.kategoria)}" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc([r.tytul, r.miejscowosc].filter(Boolean).join(" – "))}"><img src="${esc(img(r.zdjecia[0], big ? 1200 : 700))}" alt="${esc(r.tytul)}" loading="lazy"${ext(r.zdjecia[0])}>${n > 1 ? `<em class="cnt">${n} zdjęć</em>` : ""}<span>${esc(r.tytul)}${r.miejscowosc ? `<small>${esc(r.miejscowosc)}</small>` : ""}</span></button>`;
+      <button class="ph-btn${i >= 12 ? " more" : ""}" data-k="${esc(r.kategoria)}" data-photos="${esc(JSON.stringify(full))}"${r.wideo ? ` data-video="${esc(img(r.wideo, 0))}"` : ""} data-cap="${esc([r.tytul, r.miejscowosc].filter(Boolean).join(" – "))}"><img src="${esc(img(r.zdjecia[0], big ? 1200 : 700))}" alt="${esc(r.tytul)}" loading="lazy"${ext(r.zdjecia[0])}>${r.wideo ? `<em class="play" aria-hidden="true">▶</em>` : ""}${n > 1 ? `<em class="cnt">${n} zdjęć</em>` : ""}<span>${esc(r.tytul)}${r.miejscowosc ? `<small>${esc(r.miejscowosc)}</small>` : ""}</span></button>`;
 }).join("");
 
 const rentHtml = maszyny.map((m) => {
@@ -124,7 +124,7 @@ const rentHtml = maszyny.map((m) => {
   const full = z.map((x) => img(x, 1600));
   return `
       <article class="rent-card">
-        ${z.length ? `<button class="rent-ph" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc(m.nazwa)}"><img src="${esc(img(z[0], 800))}" alt="${esc(m.nazwa)}" loading="lazy"${ext(z[0])}>${z.length > 1 ? `<em class="cnt">${z.length} zdjęcia</em>` : ""}</button>` : ""}
+        ${z.length ? `<button class="rent-ph" data-photos="${esc(JSON.stringify(full))}" data-cap="${esc(m.nazwa)}">${m.wideo ? `<video muted loop playsinline preload="none" poster="${esc(img(z[0], 800))}" data-src="${esc(img(m.wideo, 0))}" aria-label="${esc(m.nazwa)} – film"></video>` : `<img src="${esc(img(z[0], 800))}" alt="${esc(m.nazwa)}" loading="lazy"${ext(z[0])}>`}${z.length > 1 ? `<em class="cnt">${z.length} zdjęcia</em>` : ""}</button>` : ""}
         <div class="tx">
           <h3>${esc(m.nazwa)}</h3>
           <p>${esc(m.opis)}</p>
@@ -210,8 +210,9 @@ ${maszyny.length ? `<section class="band rent" id="wynajem">
     ${kats.length > 1 ? `<div class="gal-bar" id="bar" role="group" aria-label="Filtruj realizacje"><button class="chip" data-k="all" aria-pressed="true">Wszystkie</button>${kats.map((k) => `<button class="chip" data-k="${k}" aria-pressed="false">${KAT[k]}</button>`).join("")}</div>` : ""}
     <div class="grid" id="grid">${galHtml}
     </div>
+    ${realizacje.length > 12 ? `<p class="more-wrap"><button class="btn btn-line" id="more">Pokaż więcej realizacji (${realizacje.length - 12})</button></p>` : ""}
   </div>
-  <dialog id="dlg" aria-label="Podgląd zdjęcia"><div class="lb"><img id="lbImg" alt="" referrerpolicy="no-referrer"><p id="lbCap"></p><button class="x" id="lbX" aria-label="Zamknij">×</button><button class="pv" id="lbP" aria-label="Poprzednie">‹</button><button class="nx" id="lbN" aria-label="Następne">›</button></div></dialog>
+  <dialog id="dlg" aria-label="Podgląd zdjęcia"><div class="lb"><img id="lbImg" alt="" referrerpolicy="no-referrer"><video id="lbVid" controls playsinline hidden></video><p id="lbCap"></p><button class="x" id="lbX" aria-label="Zamknij">×</button><button class="pv" id="lbP" aria-label="Poprzednie">‹</button><button class="nx" id="lbN" aria-label="Następne">›</button></div></dialog>
 </section>
 
 <section class="vband">

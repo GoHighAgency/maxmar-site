@@ -13,6 +13,8 @@
     const b = e.target.closest(".chip");
     if (!b) return;
     const k = b.dataset.k;
+    grid.classList.add("open");
+    $("#more")?.remove();
     bar.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b));
     let first = true;
     grid.querySelectorAll(".ph-btn").forEach((el) => {
@@ -23,11 +25,15 @@
     });
   });
   grid?.querySelector(".ph-btn")?.classList.add("big");
+  $("#more")?.addEventListener("click", (e) => { grid.classList.add("open"); e.currentTarget.parentElement.remove(); });
 
   /* realizacje: podgląd zdjęć */
-  const dlg = $("#dlg"), lbImg = $("#lbImg"), lbCap = $("#lbCap");
+  const dlg = $("#dlg"), lbImg = $("#lbImg"), lbCap = $("#lbCap"), lbVid = $("#lbVid");
   let photos = [], idx = 0, cap = "";
+  const stopVid = () => { if (lbVid && !lbVid.hidden) { lbVid.pause(); lbVid.removeAttribute("src"); lbVid.load(); lbVid.hidden = true; lbImg.hidden = false; } };
+  dlg?.addEventListener("close", stopVid);
   const show = (i) => {
+    stopVid();
     idx = (i + photos.length) % photos.length;
     lbImg.src = photos[idx];
     lbImg.alt = cap;
@@ -39,8 +45,12 @@
     try { photos = JSON.parse(b.dataset.photos); } catch { photos = []; }
     if (!photos.length) return;
     cap = b.dataset.cap || "";
-    dlg.classList.toggle("single", photos.length < 2);
+    dlg.classList.toggle("single", photos.length < 2 && !b.dataset.video);
     show(0);
+    if (b.dataset.video && lbVid) {
+      lbImg.hidden = true; lbVid.hidden = false; lbVid.src = b.dataset.video; lbVid.play().catch(() => {});
+      lbCap.textContent = cap; idx = -1;
+    }
     if (dlg.showModal) dlg.showModal();
   });
   $("#lbX")?.addEventListener("click", () => dlg.close());
@@ -68,13 +78,18 @@
     if (still) { hv.removeAttribute("autoplay"); hv.pause(); }
     hv.addEventListener("playing", () => { const p = hv.parentElement.querySelector(".poster"); if (p) p.style.visibility = "hidden"; });
   }
-  const lv = document.querySelector(".vband video");
-  if (lv && !still && "IntersectionObserver" in window) {
+  if (!still && "IntersectionObserver" in window) {
     const vObs = new IntersectionObserver((es) => es.forEach((en) => {
-      if (en.isIntersecting) { lv.src = lv.dataset.src; lv.play().catch(() => {}); vObs.disconnect(); }
-    }), { rootMargin: "300px" });
-    vObs.observe(lv);
-    lv.addEventListener("playing", () => { const p = lv.parentElement.querySelector(".poster"); if (p) p.style.visibility = "hidden"; });
+      const v = en.target;
+      if (en.isIntersecting) {
+        if (!v.src) v.src = v.dataset.src;
+        v.play().catch(() => {});
+      } else if (v.src) v.pause();
+    }), { rootMargin: "200px" });
+    document.querySelectorAll("video[data-src]").forEach((v) => {
+      vObs.observe(v);
+      v.addEventListener("playing", () => { const p = v.parentElement.querySelector(".poster"); if (p) p.style.visibility = "hidden"; });
+    });
   }
 
   /* formularz: jeśli w "Danych firmy" jest adres webhooka (np. Make), zapytanie leci tam */
